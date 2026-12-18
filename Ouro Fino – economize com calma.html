@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ouro Fino – economize com calma</title>
+<meta name="claude:search" content="Protótipo de app de finanças pessoais em formato de celular, parecido com Mobills e Pierre. A pessoa cadastra gastos, acompanha um gráfico digital dos gastos por dia (7 ou 30 dias) e por categoria, guarda dinheiro em um cofre protegido por PIN e lê política de privacidade, termos e cookies. Qualquer idade pode usar, inclusive menores. A pessoa pode trazer dinheiro do banco dela para o cofre. Visual escuro com detalhes dourados e prateados.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#E0B650;--gold2:#8F6A18;--silver:#9EA3AC;--bg:#0F0D09;--surf:#1C1911;--ink:#F4EEDC;--mute:#B0AA96;--line:#38342A;--frame:#4A4D55;--stage:radial-gradient(circle at 50% 25%,#2a2d34,#121317 60%,#08080a);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--stage);font-family:Manrope,system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:16px}
+.phone{position:relative;width:380px;max-width:100%;height:760px;background:var(--bg);border-radius:42px;border:10px solid var(--frame);box-shadow:0 0 0 2px var(--silver),0 20px 50px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column}
+.phone::before{content:"";position:absolute;top:8px;left:50%;width:90px;height:22px;margin-left:-45px;background:var(--frame);border-radius:12px;z-index:5}
+@media(max-width:480px){body{padding:0}.phone{height:100dvh;border:0;border-radius:0;box-shadow:none}.phone::before{display:none}}
+.scr{flex:1;overflow-y:auto;padding:44px 18px 18px}
+h1{font-size:24px;font-weight:800;margin:0 0 4px}h2{font-size:16px;margin:18px 0 8px}
+p,li{font-size:13.5px;line-height:1.55;color:var(--mute);margin:6px 0}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:800;color:#2B2005;background:linear-gradient(135deg,#F3DD9A,#D4A83E 55%,#B58A25);cursor:pointer}
+.btn.alt{background:var(--surf);color:var(--ink);border:1px solid var(--silver)}
+.cofre{border-radius:22px;padding:20px;color:#2B2005;background:linear-gradient(120deg,#F6E4A8 0%,#D9B14A 38%,#F1DA94 55%,#B88B28 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.cofre small{font-weight:600;opacity:.8}.cofre b{display:block;font-size:30px;margin-top:4px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;background:var(--bg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.nav{display:flex;border-top:1px solid var(--silver);background:var(--bg)}
+.nav button{flex:1;padding:12px 0 14px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.nav button[aria-current="true"]{color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}
+.err{color:#FF8A80;font-size:13px;margin-top:10px}.ok{color:var(--gold);font-size:13px;margin-top:10px;font-weight:600}
+.ck{position:absolute;left:10px;right:10px;bottom:70px;z-index:6;background:var(--bg);border:1px solid var(--silver);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.ck .btn{margin-top:8px;padding:10px}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}summary{font-weight:700;font-size:14px;cursor:pointer}
+.tg{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:8px 0}.tg input{width:auto}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px}.chk input{width:auto;margin-top:3px}
+h1{letter-spacing:-.02em}
+.seg{display:flex;gap:6px;margin:12px 0}.seg button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-weight:600;font-size:13px;cursor:pointer}.seg button[aria-pressed="true"]{background:linear-gradient(135deg,#F3DD9A,#D4A83E 55%,#B58A25);color:#2B2005;border-color:transparent}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.st div{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.st small{display:block;font-size:11px;color:var(--mute)}.st b{font-size:13px}
+svg g[tabindex]{cursor:pointer;outline:none}svg g[tabindex]:focus-visible rect:last-child{stroke:var(--silver);stroke-width:1.5}
+.phone{z-index:10;border:10px solid transparent;border-radius:48px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#7d838e,#f8fafc 20%,#aeb4be 38%,#ffffff 54%,#858b97 74%,#e3e6ec) border-box;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.35),0 0 50px rgba(224,182,80,.18)}
+.phone::before{background:#0c0c0f;top:9px;width:96px;margin-left:-48px}
+.phone::after{content:"";position:absolute;inset:0;border-radius:38px;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 4px #0c0c0f;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 28%)}
+@media(max-width:480px){body{padding:14px}.phone{height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-width:7px;border-radius:40px}.phone::before{display:block}}
+.nav{border-top:0;border-image:linear-gradient(90deg,#8b919c,#fff,#8b919c) 1;border-top:2px solid}
+.btn.alt{color:#23262c;border:1px solid #fff;background:linear-gradient(135deg,#f4f6f9,#bcc2cb 48%,#eef0f4);box-shadow:0 2px 8px rgba(60,66,78,.25)}
+.cofre{position:relative;overflow:hidden}
+.cofre::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:sh 5s ease-in-out infinite}
+@keyframes sh{0%,60%{left:-80px}100%{left:110%}}
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:900px}
+.stage.f{z-index:20}
+.w{position:absolute;left:var(--x);top:var(--y);transform-style:preserve-3d;animation:fl var(--d) ease-in-out infinite alternate}
+@keyframes fl{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),var(--dy),var(--dz))}}
+.b{position:relative;width:var(--w);height:calc(var(--w)*.46);border-radius:6px;background:repeating-linear-gradient(45deg,rgba(70,76,88,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 1px,transparent 1px 5px),linear-gradient(115deg,#8f95a1 0%,#f6f8fb 26%,#c2c7d0 46%,#fff 60%,#a1a8b3 80%,#dfe3e9 100%);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 24px rgba(30,34,42,.35),inset 0 0 12px rgba(255,255,255,.6);display:grid;place-items:center;animation:sp var(--t) linear infinite}
+.b::before{content:"";position:absolute;inset:4px;border:1px solid rgba(70,76,88,.6);border-radius:4px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.4),inset 0 0 0 4px rgba(70,76,88,.35)}
+.b::after{content:"$";width:calc(var(--w)*.3);height:calc(var(--w)*.3);border-radius:50%;border:2px solid rgba(70,76,88,.65);box-shadow:0 0 0 3px rgba(255,255,255,.65),0 0 0 4px rgba(70,76,88,.45),0 3px 8px rgba(30,34,42,.3);display:grid;place-items:center;font:700 calc(var(--w)*.2) Georgia,serif;color:#434955;background:radial-gradient(circle at 35% 30%,#fff,#d8dce3 55%,#a9b0bb)}
+.b i{position:absolute;font-style:normal;font-weight:800;font-size:calc(var(--w)*.085);color:#4f5561;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.b i.a{left:9%;top:11%}.b i.z{right:9%;bottom:11%}
+.b s{position:absolute;width:calc(var(--w)*.13);height:calc(var(--w)*.13);top:calc(50% - var(--w)*.065);border-radius:50%;border:1px dashed rgba(70,76,88,.75);background:radial-gradient(#fff,#bcc2cc);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.b s.l{left:9%}.b s.r{right:9%}
+.b.d2{animation:sw var(--d) ease-in-out infinite alternate}
+@keyframes sp{from{transform:rotateX(var(--rx)) rotateY(0) rotateZ(var(--rz))}to{transform:rotateX(var(--rx)) rotateY(360deg) rotateZ(var(--rz))}}
+@keyframes sw{from{transform:rotate(calc(var(--rz) - 14deg))}to{transform:rotate(calc(var(--rz) + 14deg))}}
+@media(prefers-reduced-motion:reduce){.w,.b,.cofre::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="s1"></div><div class="stage f" id="s2"></div><div class="phone" id="ph"><div class="scr" id="sc"></div><div id="nv"></div><div id="ck"></div></div>
+<script>
+var C=['Moradia','Mercado','Transporte','Lazer','Saúde','Outros'],COL=['#A97C1F','#E6C46B','#C9CDD4','#8E939C','#7A5712','#D9B24C'];
+var S={u:null,e:[],v:0,h:[],ck:null,tab:'home'},msg='';
+try{var r=localStorage.getItem('ouro-fino');if(r)S=Object.assign(S,JSON.parse(r))}catch(x){}
+S.e.forEach(function(x){if(!x.d)x.d=today()});
+function save(){try{localStorage.setItem('ouro-fino',JSON.stringify(S))}catch(x){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function R(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function $(i){return document.getElementById(i)}
+function dstr(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function today(){return dstr(new Date())}
+function fd(d){var p=d.split('-');return p[2]+'/'+p[1]}
+function draw(){
+ var sc=$('sc'),nv=$('nv');
+ if(!S.u){nv.innerHTML='';sc.innerHTML=signup();}
+ else{sc.innerHTML=({home:home,gastos:gastos,graf:graf,cofre:cofre,legal:legal})[S.tab]();
+  var t=[['home','Início'],['gastos','Gastos'],['graf','Gráfico'],['cofre','Cofre'],['legal','Legal']];
+  nv.innerHTML='<nav class="nav">'+t.map(function(x){return '<button aria-current="'+(S.tab==x[0])+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</nav>';}
+ $('ck').innerHTML=S.ck?'':'<div class="ck"><b style="font-size:14px">Cookies</b><p>Usamos cookies essenciais para o app funcionar. Os de análise e preferências são opcionais e você escolhe. Veja a aba Legal.</p><button class="btn" onclick="setCk(1)">Aceitar todos</button><button class="btn alt" onclick="setCk(0)">Só os essenciais</button></div>';
+}
+function go(t){S.tab=t;msg='';save();draw();$('sc').scrollTop=0}
+function setCk(all){S.ck={an:!!all,pr:!!all};save();draw()}
+function signup(){return '<h1>Ouro Fino</h1><p>Junte dinheiro com calma e veja para onde ele vai.</p>'+
+ '<label for="nm">Seu nome</label><input id="nm" autocomplete="given-name">'+
+ '<p>Qualquer idade pode usar. Se você tem menos de 18 anos, use com o conhecimento de um responsável.</p>'+
+ '<label for="pn">Crie um PIN de 4 números</label><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p>Só o PIN libera retiradas do seu cofre.</p>'+
+ '<div class="chk"><input id="ac" type="checkbox"><label for="ac" style="margin:0;font-weight:400">Li e aceito os Termos de Uso e a Política de Privacidade (aba Legal depois do cadastro).</label></div>'+
+ '<div class="err" id="er" role="alert"></div><button class="btn" onclick="reg()">Criar minha conta</button>'}
+function reg(){var n=$('nm').value.trim(),p=$('pn').value,e=$('er');
+ if(!n)return e.textContent='Digite seu nome.';
+ if(!/^\d{4}$/.test(p))return e.textContent='O PIN precisa ter 4 números.';
+ if(!$('ac').checked)return e.textContent='Aceite os termos para continuar.';
+ S.u={n:n,pin:p};save();draw()}
+function by(L){var t=C.map(function(){return 0});(L||S.e).forEach(function(x){t[x.c]+=x.v});return t}
+function donut(L){var t=by(L),T=t.reduce(function(a,b){return a+b},0),Cc=339.29,acc=0;
+ if(!T)return '<p>Sem gastos ainda. Registre o primeiro na aba Gastos.</p>';
+ var seg=t.map(function(v,i){var l=v/T*Cc,s='<circle cx="70" cy="70" r="54" fill="none" stroke="'+COL[i]+'" stroke-width="22" stroke-dasharray="'+l+' '+(Cc-l)+'" stroke-dashoffset="'+(-acc)+'"/>';acc+=l;return v?s:''}).join('');
+ var lg=t.map(function(v,i){return v?'<div class="row"><span><span class="dot" style="background:'+COL[i]+'"></span>'+C[i]+'</span><b>'+R(v)+' <span style="color:var(--mute);font-weight:400">'+Math.round(v/T*100)+'%</span></b></div>':''}).join('');
+ return '<svg viewBox="0 0 140 140" width="150" height="150" style="display:block;margin:6px auto" role="img" aria-label="Gráfico de gastos por categoria"><g transform="rotate(-90 70 70)">'+seg+'</g><text x="70" y="68" text-anchor="middle" font-size="9" fill="var(--mute)">Total</text><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">'+R(T)+'</text></svg>'+lg}
+function home(){var T=by().reduce(function(a,b){return a+b},0);
+ return '<h1>Olá, '+esc(S.u.n)+'</h1><p>Seu resumo de hoje.</p><div class="cofre"><small>Guardado no cofre</small><b>'+R(S.v)+'</b></div>'+
+ '<div class="card"><b style="font-size:14px">Para onde vai seu dinheiro</b><p>Gastos registrados: '+R(T)+'</p>'+donut()+'</div>'}
+function gastos(){
+ var l=S.e.slice().reverse().slice(0,8).map(function(x){return '<div class="row"><span><span class="dot" style="background:'+COL[x.c]+'"></span>'+C[x.c]+'</span><b>'+R(x.v)+'</b></div>'}).join('')||'<p>Nenhum gasto registrado.</p>';
+ return '<h1>Gastos</h1><p>Registre cada gasto para o gráfico ficar fiel.</p><label for="ct">Categoria</label><select id="ct">'+C.map(function(c,i){return '<option value="'+i+'">'+c+'</option>'}).join('')+'</select><label for="vl">Valor (R$)</label><input id="vl" type="number" min="0.01" step="0.01" inputmode="decimal"><label for="dt">Data</label><input id="dt" type="date" value="'+today()+'" max="'+today()+'"><div class="err" id="er" role="alert"></div><button class="btn" onclick="addE()">Registrar gasto</button><h2>Últimos gastos</h2><div class="card" style="margin-top:0">'+l+'</div>'}
+function addE(){var v=parseFloat($('vl').value);if(!(v>0))return $('er').textContent='Digite um valor maior que zero.';S.e.push({c:+$('ct').value,v:v,d:$('dt').value||today()});save();draw()}
+function dias(n){var a=[],d=new Date();for(var i=n-1;i>=0;i--)a.push(dstr(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i)));return a}
+function setPer(n){S.per=n;S.sel=null;save();draw()}
+function pick(i){S.sel=(S.sel===i?null:i);save();draw()}
+function graf(){
+ var n=S.per==30?30:7,ds=dias(n),L=S.e.filter(function(x){return ds.indexOf(x.d)>-1}),
+ tot=ds.map(function(d){return S.e.filter(function(x){return x.d===d}).reduce(function(a,x){return a+x.v},0)}),
+ T=tot.reduce(function(a,b){return a+b},0),top=Math.max.apply(null,tot),mx=Math.max(top,1),avg=T/n,mi=tot.indexOf(top),
+ sel=(S.sel!=null&&S.sel<n)?S.sel:null,sl=270/n,bw=Math.max(sl*.62,4),
+ seg='<div class="seg"><button aria-pressed="'+(n==7)+'" onclick="setPer(7)">7 dias</button><button aria-pressed="'+(n==30)+'" onclick="setPer(30)">30 dias</button></div>',
+ head='<h1>Gráfico</h1><p>Acompanhe seus gastos dia a dia.</p>'+seg;
+ if(!T)return head+'<div class="card"><p style="margin:0">Sem gastos nesse período. Registre um gasto na aba Gastos e o gráfico aparece aqui.</p></div>';
+ var g='<line x1="30" x2="300" y1="130" y2="130" style="stroke:var(--line)"/><line x1="30" x2="300" y1="70" y2="70" stroke-dasharray="2 3" style="stroke:var(--line)"/><line x1="30" x2="300" y1="10" y2="10" stroke-dasharray="2 3" style="stroke:var(--line)"/>'+
+ '<text x="0" y="13" font-size="8" style="fill:var(--mute)">'+Math.round(mx)+'</text><text x="0" y="73" font-size="8" style="fill:var(--mute)">'+Math.round(mx/2)+'</text><text x="0" y="133" font-size="8" style="fill:var(--mute)">0</text>',
+ bars=ds.map(function(d,i){var h=tot[i]?Math.max(tot[i]/mx*120,2):0,x=30+i*sl+(sl-bw)/2,
+  lb=(n==7||i%6==5)?'<text x="'+(30+i*sl+sl/2)+'" y="145" font-size="7.5" text-anchor="middle" style="fill:var(--mute)">'+fd(d)+'</text>':'';
+  return '<g tabindex="0" role="button" aria-label="'+fd(d)+': '+R(tot[i])+'" onclick="pick('+i+')" onkeydown="if(event.key===\'Enter\')pick('+i+')"><rect x="'+(30+i*sl)+'" y="10" width="'+sl+'" height="120" fill="transparent"/><rect x="'+x+'" y="'+(130-h)+'" width="'+bw+'" height="'+h+'" rx="2" style="fill:'+(sel===i?'#F4F6FA':'var(--gold)')+'"/></g>'+lb}).join(''),
+ ya=130-avg/mx*120,
+ av='<line x1="30" x2="300" y1="'+ya+'" y2="'+ya+'" stroke-dasharray="4 3" style="stroke:var(--silver)"/>',
+ svg='<svg viewBox="0 0 300 152" width="100%" style="display:block" role="group" aria-label="Gastos por dia, em reais">'+g+bars+av+'</svg>',
+ det=sel!==null?'<div class="card"><b style="font-size:14px">'+fd(ds[sel])+' · '+R(tot[sel])+'</b>'+(tot[sel]?S.e.filter(function(x){return x.d===ds[sel]}).map(function(x){return '<div class="row"><span><span class="dot" style="background:'+COL[x.c]+'"></span>'+C[x.c]+'</span><b>'+R(x.v)+'</b></div>'}).join(''):'<p>Nenhum gasto nesse dia.</p>')+'</div>':'<p>Toque em uma barra para ver os gastos do dia. A linha tracejada é a média por dia. Valores em R$.</p>';
+ return head+'<div class="card">'+svg+'</div>'+
+ '<div class="st"><div><small>Total</small><b>'+R(T)+'</b></div><div><small>Média por dia</small><b>'+R(avg)+'</b></div><div><small>Maior dia ('+fd(ds[mi])+')</small><b>'+R(top)+'</b></div></div>'+det+
+ '<div class="card"><b style="font-size:14px">Por categoria</b>'+donut(L)+'</div>'}
+var B=['Banco do Brasil','Bradesco','Caixa','Inter','Itaú','Nubank','Santander','Outro banco'];
+function cofre(){
+ var hist=(S.h||[]).slice(-5).reverse().map(function(x){return '<div class="row"><span>'+esc(x.t)+'</span><b>'+(x.s>0?'+':'−')+R(Math.abs(x.s))+'</b></div>'}).join('')||'<p>Nenhuma movimentação ainda.</p>';
+ return '<h1>Cofre</h1><div class="cofre"><small>Saldo guardado</small><b>'+R(S.v)+'</b></div>'+
+ '<p>Tire dinheiro do seu banco e guarde aqui. Só você, com o seu PIN, movimenta este dinheiro. A equipe do app não consegue guardar, mexer nem retirar valores da sua conta.</p>'+
+ '<label for="bk">Seu banco</label><select id="bk">'+B.map(function(b){return '<option'+(S.bk==b?' selected':'')+'>'+b+'</option>'}).join('')+'</select>'+
+ '<label for="dv">Valor (R$)</label><input id="dv" type="number" min="0.01" step="0.01" inputmode="decimal">'+
+ '<label for="pp">Seu PIN</label><input id="pp" type="password" inputmode="numeric" maxlength="4" autocomplete="off">'+
+ '<button class="btn" onclick="mv(1)">Trazer do meu banco para o cofre</button>'+
+ '<button class="btn alt" onclick="mv(0)">Devolver do cofre ao meu banco</button><div class="'+(msg[0]=='!'?'err':'ok')+'" role="alert">'+esc(msg.replace(/^!/,''))+'</div>'+
+ '<h2>Últimas movimentações</h2><div class="card" style="margin-top:0">'+hist+'</div>'+
+ '<div class="card"><p style="margin:0">Modo demonstração: a transferência do banco é simulada e os valores ficam só neste aparelho. Para tirar dinheiro de verdade da conta bancária (Pix ou conexão com o banco), o app precisa de uma instituição autorizada pelo Banco Central.</p></div>'}
+function mv(i){var v=parseFloat($('dv').value),b=$('bk').value;S.bk=b;S.h=S.h||[];
+ if(!(v>0)){msg='!Digite um valor maior que zero.'}
+ else if($('pp').value!==S.u.pin){msg='!PIN incorreto. Só você pode movimentar o cofre.'}
+ else if(i){S.v+=v;S.h.push({t:'Entrada do banco ('+b+')',s:v});msg=R(v)+' vieram do seu banco ('+b+') para o cofre.'}
+ else if(v>S.v){msg='!Saldo insuficiente no cofre.'}
+ else{S.v-=v;S.h.push({t:'Saída para o banco ('+b+')',s:-v});msg=R(v)+' voltaram para o seu banco ('+b+').'}
+ S.h=S.h.slice(-20);save();draw()}
+function tg(k){S.ck=S.ck||{an:0,pr:0};S.ck[k]=!S.ck[k];save();draw()}
+var del=0;
+function wipe(){if(!del){del=1;msg='';draw();return}try{localStorage.removeItem('ouro-fino')}catch(x){}S={u:null,e:[],v:0,h:[],ck:null,tab:'home'};del=0;draw()}
+function legal(){var k=S.ck||{an:0,pr:0};
+ return '<h1>Legal</h1><p>Modelo de texto. Peça a um advogado para revisar antes de publicar.</p>'+
+ '<details><summary>Política de Privacidade</summary><p>Seguimos a Lei Geral de Proteção de Dados (Lei 13.709/2018). Coletamos só o necessário: seu nome e seus gastos.</p><p>Usamos esses dados só para o app funcionar. Não vendemos seus dados. Você pode pedir acesso, correção ou exclusão a qualquer momento. Dados de menores de 18 anos recebem o mesmo cuidado, e um responsável também pode fazer esses pedidos.</p></details>'+
+ '<details><summary>Termos de Uso</summary><p>O app pode ser usado por pessoas de qualquer idade. Para menores de 18 anos, recomendamos que um responsável saiba que o app está em uso.</p><p>O dinheiro do cofre pertence ao cliente. Somente o cliente, com o PIN, faz movimentações, inclusive as que trazem dinheiro do banco para o cofre ou devolvem ao banco. O app não é banco e não promete rendimento.</p></details>'+
+ '<details open><summary>Cookies</summary><p>Escolha quais cookies aceitar. Você muda isso quando quiser.</p><div class="tg"><span>Essenciais (sempre ativos)</span><input type="checkbox" checked disabled aria-label="Essenciais"></div><div class="tg"><label for="c1" style="margin:0;font-weight:400">Análise de uso</label><input id="c1" type="checkbox" '+(k.an?'checked':'')+' onchange="tg(\'an\')"></div><div class="tg"><label for="c2" style="margin:0;font-weight:400">Preferências</label><input id="c2" type="checkbox" '+(k.pr?'checked':'')+' onchange="tg(\'pr\')"></div></details>'+
+ '<button class="btn alt" onclick="wipe()">'+(del?'Toque de novo para apagar tudo':'Apagar meus dados')+'</button>'}
+(function(){var P=[[5,10],[14,58],[20,28],[70,14],[80,62],[88,30],[8,84],[76,86],[46,3],[42,90],[3,40],[92,70]];
+P.forEach(function(p,i){var f=[1,5,8].indexOf(i)>-1,e=document.createElement('div'),s=i%2?1:-1,w=62+(i*17%46);
+e.className='w';e.style.cssText='--x:'+p[0]+'vw;--y:'+p[1]+'vh;--w:'+Math.round(f?w*.8:w)+'px;--dx:'+s*(40+i*6)+'px;--dy:'+(-30-i*5)+'px;--dz:'+((i%3-1)*140)+'px;--d:'+(6+i%4*2)+'s;--t:'+(7+i%5*2)+'s;--rx:'+(i*23%60-30)+'deg;--rz:'+(i*37%90-45)+'deg';
+e.innerHTML='<div class="b'+(i%2?' d2':'')+'"><i class="a">100</i><s class="l"></s><s class="r"></s><i class="z">100</i></div>';
+document.getElementById(f?'s2':'s1').appendChild(e)})})();
+draw();
+</script>
+</body>
+</html>
